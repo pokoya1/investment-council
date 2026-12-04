@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#1c2430;font-size:16px;line-height:1.55}
+header{background:#182a43;color:#fff;padding:18px 16px calc(14px + env(safe-area-inset-top));padding-top:calc(14px + env(safe-area-inset-top))}
+header h1{font-size:21px;margin:0}
+header .ver{color:#c69a3e;font-size:14px}
+header .sub{margin:4px 0 0;font-size:13px;opacity:.9}
+header .counts{margin:6px 0 0;font-size:12px;opacity:.75}
+main{max-width:780px;margin:0 auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
+section{margin:0 0 22px}
+.notice{background:#fff7e0;border:1px solid #e3c878;border-radius:10px;padding:10px 12px;font-size:13px}
+.notice p{margin:4px 0}
+label{font-weight:600;display:block;margin:0 0 6px}
+textarea{width:100%;font-size:16px;padding:10px;border:1px solid #b9bec7;border-radius:10px;background:#fff;font-family:inherit}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.samples button{background:#eef1f5;border:1px solid #c8cfda;color:#24344d;border-radius:999px;padding:9px 13px;font-size:13px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,.btnlink{min-height:44px;padding:10px 16px;font-size:15px;border-radius:10px;border:1px solid #b9bec7;background:#fff;color:#1c2430;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.primary{background:#b7791f;border-color:#b7791f;color:#fff;font-weight:600}
+.hint{font-size:12px;color:#5a6472}
+.card{background:#fff;border:1px solid #ddd6c8;border-radius:12px;padding:12px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:16px}
+.score{color:#7a828e;font-size:12px;font-weight:400}
+.small{font-size:13px;color:#444}
+.gap{background:#fff7e0;border:1px solid #e3c878;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:14px;color:#2456a6;min-height:32px}
+.src{font-size:12px;color:#555;margin-top:4px;word-break:break-all}
+h2{font-size:17px;margin:0 0 8px}
+.info ul{padding-left:18px;font-size:13px;color:#333}
+.info li{margin:6px 0}
+footer{text-align:center;color:#8a8f98;font-size:12px;padding:10px 0 calc(16px + env(safe-area-inset-bottom))}
+#answerView .card{white-space:pre-wrap}
