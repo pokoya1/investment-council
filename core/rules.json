@@ -1,0 +1,1565 @@
+{
+ "ruleset_id": "ic-r3-rules",
+ "version": "1.0",
+ "created": "2026-12-05",
+ "note": "investor_principles は審査済み原則カード（P3R v02）の要約の転記。ai_designed はAIが設計した判定条件であり、本人の思想・発言として帰属させない。固定閾値は本人の思想に存在しないため、条件は利用者指定値との比較のみで構成する。BUF-P-013 は BUF-P-002 の補助（supplemental）であり、独立規則にしていない。",
+ "rules": [
+  {
+   "rule_id": "R3-A-001",
+   "version": "1.0",
+   "scope": "margin_risk",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-009",
+    "BUF-P-011"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-009",
+     "title_ja": "借入による株式投資の破綻経路を警戒する",
+     "principle_ja": "株式の購入資金を借り入れることは避けるという立場をとる。借入は株価下落そのものを引き起こすのではなく、下落時の強制売却・心理的圧力・損失の影響を増幅しうる。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BUF-P-011",
+     "title_ja": "重大な永久損失を避ける",
+     "principle_ja": "長期間の複利を活かすため、回復不能な資本損失につながる重大な失敗を避ける。",
+     "interpretation_type": "synthesis",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "借入投資では、想定下落時に利用者指定の維持率下限を割らない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "calc.margin.maintenance_pct_at_user_drop",
+      "source": "r2r_calculation:simulateMarginStress",
+      "required": true,
+      "description": "利用者が指定した下落率での維持率（R2R実計算）"
+     },
+     {
+      "fact": "user_constraint.min_maintenance_pct",
+      "source": "user_constraint",
+      "required": true,
+      "description": "利用者が指定する維持率下限（本人の思想には数値基準はない）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "calc.margin.maintenance_pct_at_user_drop",
+      "op": "gte",
+      "compare": {
+       "from": "user_constraint",
+       "key": "min_maintenance_pct"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "想定下落でも指定下限を維持する",
+     "violated": "想定下落で指定下限を割る。借入が下落時の強制売却・損失増幅につながりうるという原則に反する"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-009",
+     "text": "原典の直接の対象は株式購入用の借入であり、事業負債すべてを禁止する主張ではない。"
+    },
+    {
+     "principle_id": "BUF-P-011",
+     "text": "原典の規範であって、実際の投資で永久損失を完全に排除できる保証ではない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-009",
+     "text": "AI注意: 低レバレッジでも安全の保証はない一方、資本構造・負債形態は区別が必要。"
+    },
+    {
+     "principle_id": "BUF-P-011",
+     "text": "AI注意: 損失回避を理由にあらゆるリスク資産を排除すると購買力のリスクが残る。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-009",
+     "source_id": "BUF-LETTER-2017",
+     "source_url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf",
+     "locator": 9,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "過去のバークシャー株の急落例を示し、借入による株式保有に反対する。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2017
+    },
+    {
+     "principle_id": "BUF-P-011",
+     "source_id": "BUF-LETTER-2023",
+     "source_url": "https://www.berkshirehathaway.com/letters/2023ltr.pdf",
+     "locator": 6,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "バークシャーの投資ルールとして永久損失を避ける姿勢を表明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2023
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-A-002",
+   "version": "1.0",
+   "scope": "margin_risk",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-011"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-011",
+     "title_ja": "重大な永久損失を避ける",
+     "principle_ja": "長期間の複利を活かすため、回復不能な資本損失につながる重大な失敗を避ける。",
+     "interpretation_type": "synthesis",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "想定下落時に最低保証金額を下回らない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "calc.margin.below_minimum_margin_at_user_drop",
+      "source": "r2r_calculation:simulateMarginStress",
+      "required": true,
+      "description": "想定下落時点で実質保証金が最低保証金額を下回るか（R2R実計算）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "calc.margin.below_minimum_margin_at_user_drop",
+      "op": "eq",
+      "compare": {
+       "literal": false
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "最低保証金額を維持する",
+     "violated": "最低保証金額を下回る。回復不能な損失経路への近さを示す"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-011",
+     "text": "原典の規範であって、実際の投資で永久損失を完全に排除できる保証ではない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-011",
+     "text": "AI注意: 損失回避を理由にあらゆるリスク資産を排除すると購買力のリスクが残る。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-011",
+     "source_id": "BUF-LETTER-2023",
+     "source_url": "https://www.berkshirehathaway.com/letters/2023ltr.pdf",
+     "locator": 6,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "バークシャーの投資ルールとして永久損失を避ける姿勢を表明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2023
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-A-003",
+   "version": "1.0",
+   "scope": "margin_risk",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-012"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-012",
+     "title_ja": "近い将来の資金需要を投資資金から区別する",
+     "principle_ja": "近い将来に必要となる資金は、長期株式投資の資金とは分けて安全性・流動性の高い手段で確保する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "近い将来に必要な資金を信用取引の原資・担保にしない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.near_term_funds_used_for_margin",
+      "source": "user_fact",
+      "required": true,
+      "description": "近い将来に必要な資金を信用取引に使っているか（利用者の申告）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.near_term_funds_used_for_margin",
+      "op": "eq",
+      "compare": {
+       "literal": false
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "短期必要資金は信用取引から分離されている",
+     "violated": "短期必要資金が信用取引に使われている。資金需要と投資資金の分離という原則に反する"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-012",
+     "text": "原典の信託の配分は個別事例であり、万人向けの固定比率ではない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-012",
+     "text": "AI注意: 日本での具体的な手段は通貨・税制・期間を別途確認する。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2014",
+     "source_url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf",
+     "locator": 17,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "近い将来の資金需要には米国債や預金保険対象預金を用いる考えを提示。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2013",
+     "source_url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+     "locator": 19,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "妻のための信託に関する90%低費用S&P500指数・10%短期国債の具体例を記述。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2013
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-A-004",
+   "version": "1.0",
+   "scope": "margin_risk",
+   "kind": "note",
+   "principle_ids": [
+    "BUF-P-008"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-008",
+     "title_ja": "価格変動と投資リスクを同一視しない",
+     "principle_ja": "リスクを評価する際は、値動きだけでなく投資期間、購買力、資金需要、強制売却可能性を区別する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "リスクは価格変動ではなく、維持率の経路・資金需要・強制売却可能性で見る",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [],
+    "conditions": [],
+    "effects": {
+     "note": "信用リスクの評価では維持率と最低保証金の経路を主材料とし、価格変動の大きさだけで判断しない"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-008",
+     "text": "原典: 短期間の株式保有や強制売却が必要な主体では価格下落リスクが重要。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-008",
+     "text": "AI注意: 株式の長期損失可能性や変動の行動面への影響は消えない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-008",
+     "source_id": "BUF-LETTER-2014",
+     "source_url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf",
+     "locator": 17,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "値動きとリスクの同一視を批判し、短期資金と長期分散株式の違いを説明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    }
+   ],
+   "unknown_policy": "note_only"
+  },
+  {
+   "rule_id": "R3-B-001",
+   "version": "1.0",
+   "scope": "long_term",
+   "kind": "constraint",
+   "principle_ids": [
+    "BOG-P-011",
+    "BUF-P-012"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-011",
+     "title_ja": "退職資金では長寿リスクを含めて設計する",
+     "principle_ja": "退職資金は積立時の低コスト分散投資だけでなく、退職後に資金が尽きるリスクへの対策も検討する。",
+     "interpretation_type": "synthesis",
+     "confidence": "medium"
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "title_ja": "近い将来の資金需要を投資資金から区別する",
+     "principle_ja": "近い将来に必要となる資金は、長期株式投資の資金とは分けて安全性・流動性の高い手段で確保する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "判定年齢まで資産が持つ試行割合が、利用者の目標を満たす",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "calc.portfolio.surviving_trial_fraction",
+      "source": "r2r_calculation:simulatePortfolio",
+      "required": true,
+      "description": "判定年齢まで持つ試行割合（R2R実計算。仮定内の比率であり現実の確率ではない）"
+     },
+     {
+      "fact": "user_constraint.survival_target",
+      "source": "user_constraint",
+      "required": true,
+      "description": "利用者が指定する目標割合"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "calc.portfolio.surviving_trial_fraction",
+      "op": "gte",
+      "compare": {
+       "from": "user_constraint",
+       "key": "survival_target"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "長寿リスクへの備えが利用者目標を満たす",
+     "violated": "持つ割合が目標未満。退職後に資金が尽きるリスクへの対策が不足する"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-011",
+     "text": "原典: 年金選択を拒否する権利も提案。"
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "text": "原典の信託の配分は個別事例であり、万人向けの固定比率ではない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-011",
+     "text": "AI注意: 具体的な取り崩し率・年金商品の採否は本資料から確定しない。"
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "text": "AI注意: 日本での具体的な手段は通貨・税制・期間を別途確認する。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-011",
+     "source_id": "BOG-SPEECH-2009-004",
+     "source_url": "https://boglecenter.net/wp-content/uploads/20090224JohnBogleTestimony.pdf",
+     "locator": 15,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "米国の理想的な退職制度として低費用・全市場型指数、適切な配分、低費用年金の選択肢を提案。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2009
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2014",
+     "source_url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf",
+     "locator": 17,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "近い将来の資金需要には米国債や預金保険対象預金を用いる考えを提示。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2013",
+     "source_url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+     "locator": 19,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "妻のための信託に関する90%低費用S&P500指数・10%短期国債の具体例を記述。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2013
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-B-002",
+   "version": "1.0",
+   "scope": "long_term",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-012"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-012",
+     "title_ja": "近い将来の資金需要を投資資金から区別する",
+     "principle_ja": "近い将来に必要となる資金は、長期株式投資の資金とは分けて安全性・流動性の高い手段で確保する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "近い将来に必要な資金は長期投資プランに含めない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.near_term_amount_in_plan_jpy",
+      "source": "user_fact",
+      "required": true,
+      "description": "近い将来に必要な資金のうち、この長期プランに含まれている金額（利用者の申告）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.near_term_amount_in_plan_jpy",
+      "op": "eq",
+      "compare": {
+       "literal": 0
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "短期必要資金はプランから分離されている",
+     "violated": "短期必要資金が長期プランに含まれている"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-012",
+     "text": "原典の信託の配分は個別事例であり、万人向けの固定比率ではない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-012",
+     "text": "AI注意: 日本での具体的な手段は通貨・税制・期間を別途確認する。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2014",
+     "source_url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf",
+     "locator": 17,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "近い将来の資金需要には米国債や預金保険対象預金を用いる考えを提示。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    },
+    {
+     "principle_id": "BUF-P-012",
+     "source_id": "BUF-LETTER-2013",
+     "source_url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+     "locator": 19,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "妻のための信託に関する90%低費用S&P500指数・10%短期国債の具体例を記述。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2013
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-B-003",
+   "version": "1.0",
+   "scope": "long_term",
+   "kind": "assessment",
+   "principle_ids": [
+    "BOG-P-007"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-007",
+     "title_ja": "長期保有と低回転を投資の基本にする",
+     "principle_ja": "市場への長期参加を基本とし、頻繁な売買を必要とする短期の相場予想に依存しない。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "長期保有・低回転を基本とし、短期の相場予想に依存しない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.annual_turnover_pct",
+      "source": "user_fact",
+      "required": true,
+      "description": "候補案の想定年率回転率（利用者の申告）"
+     },
+     {
+      "fact": "user_constraint.max_turnover_pct",
+      "source": "user_constraint",
+      "required": true,
+      "description": "利用者が許容する回転率の上限"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.annual_turnover_pct",
+      "op": "lte",
+      "compare": {
+       "from": "user_constraint",
+       "key": "max_turnover_pct"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "低回転で長期保有の原則に沿う",
+     "violated": "回転率が上限を超える。短期の相場予想への依存が大きい"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-007",
+     "text": "AI注意: 資産配分の調整、資金需要、商品条件の変化による合理的な売却は区別する。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-007",
+     "text": "AI注意: 長期保有は損失や不適切な配分を自動的に解消しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-007",
+     "source_id": "BOG-SPEECH-2001-003",
+     "source_url": "https://boglecenter.net/wp-content/uploads/Superbowl-12-5-01.pdf",
+     "locator": 18,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "全市場型・低コスト・長期保有を資産形成の有力な方式として主張。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2001
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-B-004",
+   "version": "1.0",
+   "scope": "long_term",
+   "kind": "assessment",
+   "principle_ids": [
+    "BUF-P-003",
+    "BOG-P-004"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-003",
+     "title_ja": "一般投資家には低コストの指数連動運用",
+     "principle_ja": "多くの投資家にとって、低コストの株式インデックスファンドが合理的な選択肢となる。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BOG-P-004",
+     "title_ja": "低費用で広範な市場を保有する",
+     "principle_ja": "個別銘柄や狭いセクターの勝者を選ぶより、低費用で広範な株式市場を保有する方式を重視する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "一般投資家には低コストで広範な指数連動が合理的な選択肢になる",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.is_low_cost_broad_index",
+      "source": "user_fact",
+      "required": true,
+      "description": "候補が低コストで広範な指数連動か（利用者の申告）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.is_low_cost_broad_index",
+      "op": "eq",
+      "compare": {
+       "literal": true
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "両名の原則が支持する形態に合致する",
+     "violated": "この原則の支持対象ではない（他の原則で別途評価する）"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-003",
+     "text": "原典: 自分で企業を評価し、ポートフォリオを構築する場合の方法も別途提示。"
+    },
+    {
+     "principle_id": "BOG-P-004",
+     "text": "AI注意: 株式市場全体でも株式資産クラスのリスクは残る。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-003",
+     "text": "AI注意: 低コストでも株式市場の下落は避けられず、資産配分や指数の適切性は別途評価する。"
+    },
+    {
+     "principle_id": "BOG-P-004",
+     "text": "AI注意: 当時の米国市場の文脈を国際分散の最適比率と混同しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-003",
+     "source_id": "BUF-LETTER-1996",
+     "source_url": "https://www.berkshirehathaway.com/letters/1996.html",
+     "locator": 114,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "多数の個人・機関投資家に向けた助言と、個別企業選定の条件を別々に説明している。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": "1997-02-28",
+     "subject_year": 1996
+    },
+    {
+     "principle_id": "BOG-P-004",
+     "source_id": "BOG-SPEECH-1998-002",
+     "source_url": "https://boglecenter.net/wp-content/uploads/mit-1-98.pdf",
+     "locator": 12,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "全株式市場型インデックスの広い分散と低費用を重視。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1998
+    },
+    {
+     "principle_id": "BOG-P-004",
+     "source_id": "BOG-SPEECH-2001-003",
+     "source_url": "https://boglecenter.net/wp-content/uploads/Superbowl-12-5-01.pdf",
+     "locator": 5,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "市場全体の長期保有と狭いセクターへの賭けを対比。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2001
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-C-001",
+   "version": "1.0",
+   "scope": "costs",
+   "kind": "assessment",
+   "principle_ids": [
+    "BOG-P-003",
+    "BOG-P-002"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-003",
+     "title_ja": "市場全体の収益から費用を差し引く算術を理解する",
+     "principle_ja": "同じ市場を構成する投資家全体の費用前収益は市場収益となり、費用後の合計収益はその費用分だけ低下する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BOG-P-002",
+     "title_ja": "長期の複利に対する費用の影響を評価する",
+     "principle_ja": "小さな年率費用差も、長期間の資産形成では累積効果を持つ。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "同一条件では費用の低い側が算術的に有利であり、差は期間とともに累積する",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "calc.cost.final_value_jpy",
+      "source": "r3_calculation:costImpact",
+      "required": true,
+      "description": "同一の総リターン仮定での最終資産（R3の単純算術。R2Rの長期モデルには費用モデルがないため独立計算）"
+     },
+     {
+      "fact": "calc.cost.peer_final_value_jpy",
+      "source": "r3_calculation:costImpact",
+      "required": true,
+      "description": "比較対象候補の最終資産（同一条件）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "calc.cost.final_value_jpy",
+      "op": "gt",
+      "compare": {
+       "fact": "calc.cost.peer_final_value_jpy"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "同一条件の算術では費用差の分だけ有利",
+     "violated": "同一条件の算術では費用差の分だけ不利（超過収益で埋めるには不確実な上乗せが必要）"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-003",
+     "text": "原則は集合の算術であり、個別ファンドが市場を上回れないという主張ではない。"
+    },
+    {
+     "principle_id": "BOG-P-002",
+     "text": "原典: 費用推計には不確実性がある。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-003",
+     "text": "AI注意: 指数の対象市場、キャッシュ保有、課税、リスクの違いを考慮する。"
+    },
+    {
+     "principle_id": "BOG-P-002",
+     "text": "AI注意: 過去の米国ファンドの費用推計を現在の日本のファンドにそのまま適用しない。将来の実績を保証しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-003",
+     "source_id": "BOG-PAPER-2005-002",
+     "source_url": "https://boglecenter.net/wp-content/uploads/FAJ-Relentless-Rules-11-05.pdf",
+     "locator": 1,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "市場収益から仲介費用を差し引くと投資家の手取り収益になるという算術を説明。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2005
+    },
+    {
+     "principle_id": "BOG-P-003",
+     "source_id": "BOG-SPEECH-1997-003",
+     "source_url": "https://boglecenter.net/wp-content/uploads/JCB_first_index_mf.pdf",
+     "locator": 1,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "インデックス投資の基礎として市場全体と投資家集団の収益関係を説明。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1997
+    },
+    {
+     "principle_id": "BOG-P-002",
+     "source_id": "BOG-PAPER-2014-001",
+     "source_url": "https://boglecenter.net/wp-content/uploads/FAJ-All-In-Investment-Expenses-Jan-Feb-2014.pdf",
+     "locator": 8,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "結論で費用の長期的影響を重視しつつ、自身の費用データ・推計の不精確さを認めている。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-C-002",
+   "version": "1.0",
+   "scope": "costs",
+   "kind": "constraint",
+   "principle_ids": [
+    "BOG-P-001"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-001",
+     "title_ja": "運用コストを総額で評価する",
+     "principle_ja": "ファンドを比較する際は公表経費率だけでなく、売買や販売に伴う費用、現金保有による機会費用、課税口座の税負担も検討する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "費用は経費率だけでなく総額で確認できていること",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.cost_components_complete",
+      "source": "user_fact",
+      "required": true,
+      "description": "売買・販売費用、現金保有の機会費用、税負担まで含めた総費用を確認済みか（利用者の申告）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.cost_components_complete",
+      "op": "eq",
+      "compare": {
+       "literal": true
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "総費用ベースで比較できる",
+     "violated": "経費率以外の費用が未確認。総費用での比較ができていない"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-001",
+     "text": "原典: 税繰延口座では当面の課税影響が異なる。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-001",
+     "text": "AI注意: 現金保有の機会費用は市場環境に依存し、常に実損になるわけではない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-001",
+     "source_id": "BOG-PAPER-2014-001",
+     "source_url": "https://boglecenter.net/wp-content/uploads/FAJ-All-In-Investment-Expenses-Jan-Feb-2014.pdf",
+     "locator": 2,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "経費率以外の負担を列挙し、投資家の税負担は口座によって異なると述べる。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2014
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-C-003",
+   "version": "1.0",
+   "scope": "costs",
+   "kind": "constraint",
+   "principle_ids": [
+    "BOG-P-006"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-006",
+     "title_ja": "過去の成績だけで将来の勝者を選ばない",
+     "principle_ja": "過去の好成績を主な根拠としてファンドを選ばず、平均回帰と選択の不確実性を考慮する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "候補の選択根拠を過去の成績だけにしない",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.selection_basis",
+      "source": "user_fact",
+      "required": true,
+      "description": "候補の選択根拠（利用者の申告）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.selection_basis",
+      "op": "neq",
+      "compare": {
+       "literal": "past_performance_only"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "過去成績以外の根拠がある",
+     "violated": "過去の好成績だけが根拠。平均回帰と選択の不確実性を考慮していない"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-006",
+     "text": "平均回帰は特定時点での反転や特定銘柄の回復を保証しない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-006",
+     "text": "AI注意: 継続的な能力や構造的な差の可能性まで否定しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-006",
+     "source_id": "BOG-SPEECH-1998-002",
+     "source_url": "https://boglecenter.net/wp-content/uploads/mit-1-98.pdf",
+     "locator": 1,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "過去成績を主なファンド選択根拠とすることを批判。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1998
+    },
+    {
+     "principle_id": "BOG-P-006",
+     "source_id": "BOG-SPEECH-1998-002",
+     "source_url": "https://boglecenter.net/wp-content/uploads/mit-1-98.pdf",
+     "locator": 12,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "勝者の事前選別が難しく、広い市場分散と低費用を支持。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1998
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-C-004",
+   "version": "1.0",
+   "scope": "costs",
+   "kind": "note",
+   "principle_ids": [
+    "BOG-P-005",
+    "BOG-P-010"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BOG-P-005",
+     "title_ja": "資産配分と費用を両方重視する",
+     "principle_ja": "個別ファンドの選定より株式・債券の資産配分を重視し、その配分の中で運用費用を抑える。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BOG-P-010",
+     "title_ja": "運用サービスは顧客の利益と利益相反から評価する",
+     "principle_ja": "ボーグルは米国の退職制度に関する証言で、制度提供者への受託者責任の拡張を提案した。AIによる一般化として、資産運用サービスの評価では顧客利益と利益相反を確認する。",
+     "interpretation_type": "synthesis",
+     "confidence": "medium"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "配分と費用は別々に確認し、運用サービスは顧客利益・利益相反から見る",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [],
+    "conditions": [],
+    "effects": {
+     "note": "資産配分そのものの適否は本エンジンの計算対象外。費用比較と混同しない。サービス評価では利益相反の確認が別途必要"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BOG-P-005",
+     "text": "資料は個々の投資家の一律の配分比率を決めない。"
+    },
+    {
+     "principle_id": "BOG-P-010",
+     "text": "AI注意: 報酬を受けること自体が不正や義務違反を意味しない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BOG-P-005",
+     "text": "AI注意: 資産配分の説明力と、投資家間の収益差を混同しない。"
+    },
+    {
+     "principle_id": "BOG-P-010",
+     "text": "AI注意: 米国法上の当時の議論を日本の現行法と混同しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BOG-P-005",
+     "source_id": "BOG-SPEECH-1997-005",
+     "source_url": "https://boglecenter.net/wp-content/uploads/AIMR-7-20-97.pdf",
+     "locator": 1,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "長期投資家に株式・債券の配分への注力を提案。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1997
+    },
+    {
+     "principle_id": "BOG-P-005",
+     "source_id": "BOG-SPEECH-1997-005",
+     "source_url": "https://boglecenter.net/wp-content/uploads/AIMR-7-20-97.pdf",
+     "locator": 11,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "配分と費用の双方が重要と結論づける。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1997
+    },
+    {
+     "principle_id": "BOG-P-010",
+     "source_id": "BOG-SPEECH-2009-004",
+     "source_url": "https://boglecenter.net/wp-content/uploads/20090224JohnBogleTestimony.pdf",
+     "locator": 15,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "米国の退職制度提供者を含めた受託者責任の拡張を提案し、労働者の利益を最優先とする。",
+     "attribution": "John C. Bogle",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2009
+    }
+   ],
+   "unknown_policy": "note_only"
+  },
+  {
+   "rule_id": "R3-D-001",
+   "version": "1.0",
+   "scope": "corporate_value",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-001"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-001",
+     "title_ja": "能力の輪の境界を把握する",
+     "principle_ja": "個別企業への投資では、評価できる事業に対象を絞る。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "評価できる事業の範囲内であること（能力の輪）",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.within_circle_of_competence",
+      "source": "user_fact",
+      "required": true,
+      "description": "対象事業を評価できると利用者が申告するか（自己評価の限界は反証欄を参照）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.within_circle_of_competence",
+      "op": "eq",
+      "compare": {
+       "literal": true
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "能力の輪の内側という前提を満たす",
+     "violated": "能力の輪の外側。評価できない事業への投資は原則に反する"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-001",
+     "text": "原典: 個別銘柄の選定をしない投資方法も提示されている。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-001",
+     "text": "AI注意: 理解しているという自己評価と実際の分析能力は一致するとは限らない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-001",
+     "source_id": "BUF-LETTER-1996",
+     "source_url": "https://www.berkshirehathaway.com/letters/1996.html",
+     "locator": 115,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "本人は、企業評価能力の範囲を広げることより、その限界を把握することを重視する。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": "1997-02-28",
+     "subject_year": 1996
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-D-002",
+   "version": "1.0",
+   "scope": "corporate_value",
+   "kind": "constraint",
+   "principle_ids": [
+    "BUF-P-004",
+    "BUF-P-005"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-004",
+     "title_ja": "将来のキャッシュフローを現在価値で評価する",
+     "principle_ja": "株式・債券・事業は、将来の正味キャッシュフローを適切な割引率で現在価値に換算して比較する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BUF-P-005",
+     "title_ja": "価格と価値に安全域を確保する",
+     "principle_ja": "推定価値が価格をわずかに上回るだけでは購入せず、評価誤差に耐えられる余裕を求める。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "価格が、利用者の価値推定に安全域を差し引いた水準を下回る",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.intrinsic_value_estimate_jpy",
+      "source": "user_fact",
+      "required": true,
+      "description": "将来キャッシュフローの現在価値としての価値推定（利用者自身の推定。本エンジンは企業価値を計算しない）"
+     },
+     {
+      "fact": "fact.price_jpy",
+      "source": "user_fact",
+      "required": true,
+      "description": "現在の価格（利用者の入力）"
+     },
+     {
+      "fact": "user_constraint.margin_of_safety_pct",
+      "source": "user_constraint",
+      "required": true,
+      "description": "利用者が要求する安全域（本人の思想に固定数値はない）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.price_jpy",
+      "op": "lt",
+      "compare": {
+       "computed": "value_times_one_minus_safety"
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "推定価値に対して安全域がある",
+     "violated": "安全域が不足する。推定価値がわずかに価格を上回るだけでは購入しないという原則に反する"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-004",
+     "text": "原典: 株式の将来収益は債券の契約上の利払いより不確実。"
+    },
+    {
+     "principle_id": "BUF-P-005",
+     "text": "AI注意: 一律の割引率・安全域の割合は資料に示されていない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-004",
+     "text": "AI注意: 推定値を一点で断定せず、感応度を確認する。"
+    },
+    {
+     "principle_id": "BUF-P-005",
+     "text": "AI注意: 安い価格自体は価値の毀損を防がない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-004",
+     "source_id": "BUF-LETTER-1992",
+     "source_url": "https://www.berkshirehathaway.com/letters/1992.html",
+     "locator": 82,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "株式・債券・事業に共通する価値評価式と株式の将来収益推定の難しさを説明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1992
+    },
+    {
+     "principle_id": "BUF-P-004",
+     "source_id": "BUF-LETTER-1992",
+     "source_url": "https://www.berkshirehathaway.com/letters/1992.html",
+     "locator": 83,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "成長率や会計指標だけでなく割引キャッシュフローから相対的な魅力を判断する。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1992
+    },
+    {
+     "principle_id": "BUF-P-005",
+     "source_id": "BUF-LETTER-1992",
+     "source_url": "https://www.berkshirehathaway.com/letters/1992.html",
+     "locator": 86,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "ベンジャミン・グレアムの安全域を投資成功の基礎として扱う。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1992
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-D-003",
+   "version": "1.0",
+   "scope": "corporate_value",
+   "kind": "assessment",
+   "principle_ids": [
+    "BUF-P-010"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-010",
+     "title_ja": "自社株買いは価格と資金余力で評価する",
+     "principle_ja": "自社株買いは株価に対して企業価値が十分魅力的で、事業の資金需要や予備資金を損なわない場合に評価する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "applicability_fact": "fact.is_buyback_evaluation",
+   "ai_designed": {
+    "title_ja": "自社株買いは、価格が価値に対して魅力的で、資金余力を損なわない場合に評価する",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [
+     {
+      "fact": "fact.buyback_price_below_value",
+      "source": "user_fact",
+      "required": true,
+      "description": "買付価格が企業価値に対して十分魅力的か（利用者の評価）"
+     },
+     {
+      "fact": "fact.funds_sufficient_after_buyback",
+      "source": "user_fact",
+      "required": true,
+      "description": "事業の資金需要・予備資金を損なわないか（利用者の評価）"
+     }
+    ],
+    "conditions": [
+     {
+      "id": "c1",
+      "fact": "fact.buyback_price_below_value",
+      "op": "eq",
+      "compare": {
+       "literal": true
+      }
+     },
+     {
+      "id": "c2",
+      "fact": "fact.funds_sufficient_after_buyback",
+      "op": "eq",
+      "compare": {
+       "literal": true
+      }
+     }
+    ],
+    "effects": {
+     "satisfied": "価格と資金余力の両条件を満たす",
+     "violated": "価格または資金余力の条件を満たさない"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-010",
+     "text": "AI注意: 割高な買戻しや債務過多の場合は価値を損ねうる。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-010",
+     "text": "AI注意: 株数減少やEPS上昇だけでは価値増加を証明できない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-010",
+     "source_id": "BUF-LETTER-2020",
+     "source_url": "https://www.berkshirehathaway.com/letters/2020ltr.pdf",
+     "locator": 5,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "バークシャー株をどの価格でも買い戻すわけではなく、資金余力と価格を重視する。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2020
+    }
+   ],
+   "unknown_policy": "hold"
+  },
+  {
+   "rule_id": "R3-D-004",
+   "version": "1.0",
+   "scope": "corporate_value",
+   "kind": "note",
+   "principle_ids": [
+    "BUF-P-002",
+    "BUF-P-006",
+    "BUF-P-007",
+    "BUF-P-013"
+   ],
+   "investor_principles": [
+    {
+     "principle_id": "BUF-P-002",
+     "title_ja": "事業の質と購入価格を同時に評価する",
+     "principle_ja": "理解できる事業の長期収益力を検討し、妥当な価格で取得する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "title_ja": "成長の質を追加資本の収益性で測る",
+     "principle_ja": "売上・利益の成長だけでなく、成長に必要な追加資本が長期価値を増やすか評価する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BUF-P-007",
+     "title_ja": "価格の予想より資産の生産力を重視する",
+     "principle_ja": "投資判断では短期の売却価格ではなく、資産が今後生む収益に注目する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    },
+    {
+     "principle_id": "BUF-P-013",
+     "title_ja": "安値に惑わされず事業の質と長期性を重視する",
+     "principle_ja": "低価格だけで選ばず、長期間にわたって高い収益力を維持できる事業を優先する。",
+     "interpretation_type": "explicit",
+     "confidence": "high"
+    }
+   ],
+   "ai_designed": {
+    "title_ja": "事業の質は追加資本の収益性と長期収益力で見る（補助原則）",
+    "note": "判定条件・比較対象はAIが設計した規則であり、本人の発言ではない。数値の閾値は本人の思想には存在せず、利用者の指定値と比較する形でのみ用いる。",
+    "requirements": [],
+    "conditions": [],
+    "effects": {
+     "note": "質の評価は利用者の分析に委ねられる。本エンジンは数値条件を持たない。BUF-P-013 は BUF-P-002 の補助であり独立規則にはしない"
+    }
+   },
+   "exceptions": [
+    {
+     "principle_id": "BUF-P-002",
+     "text": "原典: 価格が高すぎると企業価値が購入価格に追いつくまで長期間かかりうる。"
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "text": "原典: 高収益でも追加投資余地が少ない場合、配当や買戻しが有益になりうる。"
+    },
+    {
+     "principle_id": "BUF-P-007",
+     "text": "AI注意: 価格は購入・売却時の価値評価にも必要であり、無視するわけではない。"
+    },
+    {
+     "principle_id": "BUF-P-013",
+     "text": "AI注意: 良質な事業であっても過大評価なら購入の根拠にならない。"
+    }
+   ],
+   "counterarguments": [
+    {
+     "principle_id": "BUF-P-002",
+     "text": "AI注意: 将来利益の見積りには誤差があり、優良企業であることだけでは投資の適切性を保証しない。"
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "text": "AI注意: 過去の高収益が将来も続く保証はない。"
+    },
+    {
+     "principle_id": "BUF-P-007",
+     "text": "AI注意: 収益力の悪化は再評価の理由となる。"
+    },
+    {
+     "principle_id": "BUF-P-013",
+     "text": "AI注意: BUF-P-002の事業品質・価格の評価を補強する関連原則。同一回答内で独立の賛成票・根拠件数として二重計上しない。"
+    }
+   ],
+   "evidence_refs": [
+    {
+     "principle_id": "BUF-P-002",
+     "source_id": "BUF-LETTER-1996",
+     "source_url": "https://www.berkshirehathaway.com/letters/1996.html",
+     "locator": 117,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "理解可能で長期利益の成長を期待できる企業を合理的価格で取得するという助言。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": "1997-02-28",
+     "subject_year": 1996
+    },
+    {
+     "principle_id": "BUF-P-002",
+     "source_id": "BUF-LETTER-1996",
+     "source_url": "https://www.berkshirehathaway.com/letters/1996.html",
+     "locator": 111,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "優良企業であっても購入価格が過大なら長期間価値が追いつかないことがある。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": "1997-02-28",
+     "subject_year": 1996
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "source_id": "BUF-LETTER-1992",
+     "source_url": "https://www.berkshirehathaway.com/letters/1992.html",
+     "locator": 81,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "成長が投資家に有益なのは追加資本が十分な価値を生む場合と説明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1992
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "source_id": "BUF-LETTER-1992",
+     "source_url": "https://www.berkshirehathaway.com/letters/1992.html",
+     "locator": 84,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "高収益の追加投資が可能な事業と低収益で多額の資本を要する事業を対比。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1992
+    },
+    {
+     "principle_id": "BUF-P-006",
+     "source_id": "BUF-LETTER-2020",
+     "source_url": "https://www.berkshirehathaway.com/letters/2020ltr.pdf",
+     "locator": 2,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "留保利益が再投資・債務返済・買戻しなどで価値を生みうると説明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2020
+    },
+    {
+     "principle_id": "BUF-P-007",
+     "source_id": "BUF-LETTER-2013",
+     "source_url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+     "locator": 17,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "資産の生産力を評価し、短期の価格変化を中心に据える行為を投機と区別。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2013
+    },
+    {
+     "principle_id": "BUF-P-007",
+     "source_id": "BUF-LETTER-2013",
+     "source_url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+     "locator": 18,
+     "locator_type": "pdf_page_1_based",
+     "evidence_summary_ja": "市場の価格提示を選択肢として利用し、不合理な値動きに振り回されない姿勢を説明。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 2013
+    },
+    {
+     "principle_id": "BUF-P-013",
+     "source_id": "BUF-LETTER-1989",
+     "source_url": "https://www.berkshirehathaway.com/letters/1989.html",
+     "locator": 161,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "低質な事業と良質な事業に時間が及ぼす効果を対比。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1989
+    },
+    {
+     "principle_id": "BUF-P-013",
+     "source_id": "BUF-LETTER-1989",
+     "source_url": "https://www.berkshirehathaway.com/letters/1989.html",
+     "locator": 163,
+     "locator_type": "extracted_text_paragraph_1_based",
+     "evidence_summary_ja": "過去の失敗を踏まえ、事業の質と適正な購入価格を重視する。",
+     "attribution": "Warren E. Buffett",
+     "claim_support": "explicit",
+     "publication_date": null,
+     "subject_year": 1989
+    }
+   ],
+   "unknown_policy": "note_only"
+  }
+ ],
+ "not_implemented": [
+  {
+   "principle_id": "BOG-P-009",
+   "reason": "生存者バイアスは成績データの検証方法論であり、候補案の判断条件には直接写像しない。データ提示側の留意事項として対応表に記録する。"
+  },
+  {
+   "principle_id": "BOG-P-008",
+   "reason": "指数商品の投機的利用の区別は保有目的の申告に依存し、初期4領域の計算連動規則としては保留。対応表に補助として記録する。"
+  }
+ ]
+}
