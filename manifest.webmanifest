@@ -1,17 +1,23 @@
 {
-  "name": "Investment Council v0.1 Beta｜投資思想リサーチ",
-  "short_name": "Investment Council",
+  "name": "Investment Council 相談 v0.2 Beta",
+  "short_name": "IC相談",
+  "description": "投資判断の相談（試用版）。相談データは端末外へ送信・保存されません。",
   "lang": "ja",
-  "description": "バフェットとボーグルの投資思想を、独自要約の原則カードと出典で検索できる教育・情報整理用の無料ベータです。",
-  "id": "./",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#182a43",
-  "background_color": "#f6f4ef",
+  "background_color": "#f7f5f0",
+  "theme_color": "#182a4a",
   "icons": [
-    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
