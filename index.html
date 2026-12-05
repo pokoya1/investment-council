@@ -1,89 +1,90 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Investment Council v0.1 Beta｜投資思想リサーチ</title>
-<meta name="description" content="バフェットとボーグルの投資思想を、独自要約の原則カードと出典で検索できる教育・情報整理用の無料ベータです。">
-<meta name="theme-color" content="#182a43">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#182a4a">
+<title>Investment Council 相談 v0.2 Beta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="shortcut icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>Investment Council <span class="ver">v0.1 Beta</span></h1>
-  <p class="sub">投資思想リサーチ｜バフェット／ボーグルの原則を出典つきで検索</p>
-  <p class="counts" id="counts">データを読み込んでいます…</p>
+<header class="appbar">
+  <div class="appbar-inner">
+    <span class="appname">Investment Council <span class="ver">v0.2 Beta（試用版）</span></span>
+    <button id="btn-new" class="btn-sub" type="button">新規相談</button>
+  </div>
 </header>
-<main>
-  <section class="notice" aria-label="利用上の注意">
-    <p>本アプリは教育・情報整理用の無料ベータです。本人や関連組織の公認ではありません。個別の投資推奨や運用代行は行いません。<strong>私は金融アドバイザーではありません。</strong></p>
-    <p>収録は独自要約と出典情報のみで、現在の市場データ・税制は含まれません。原則に基づくAIの応用は本人の発言ではありません。回答品質の独立比較は未実施で、結果を保証するものではありません。個人資産・口座などの情報は入力しないでください。</p>
+<main class="wrap">
+  <section id="intro">
+    <h1>投資について相談する</h1>
+    <p class="lead">相談内容を書くと、必要な条件だけ確認して、計算と判断の結果をその場で返します。入力した内容は端末の外に送信されず、保存もされません。</p>
+    <details class="samples">
+      <summary>相談の例を見る</summary>
+      <button type="button" class="sample" data-sample="long">老後の資産が何歳まで持つか知りたい</button>
+      <button type="button" class="sample" data-sample="cost">同じ指数のファンドの費用を比べたい</button>
+      <button type="button" class="sample" data-sample="value">株価が自分の推定価値より安いか見たい</button>
+      <button type="button" class="sample" data-sample="margin">信用取引の維持率が心配</button>
+    </details>
   </section>
 
-  <section aria-label="相談入力">
-    <label for="q">相談文（日本語）</label>
-    <textarea id="q" rows="4" placeholder="例：信託報酬が高い投資信託と、低コストのインデックスファンドを比較したい"></textarea>
-    <div class="samples" id="samples" aria-label="サンプル質問"></div>
-    <div class="row">
-      <button id="run" class="primary">原則を検索</button>
-      <button id="clear" type="button">入力と結果をクリア</button>
-      <button id="install" type="button" hidden>ホーム画面に追加</button>
+  <section id="log" aria-live="polite"></section>
+
+  <form id="form" autocomplete="off">
+    <label class="sr" for="input">相談内容</label>
+    <textarea id="input" rows="4" placeholder="例：現在50歳、70歳まで働きます。年金は…"></textarea>
+    <div id="margin-box" class="margin-box" hidden>
+      <p class="margin-note">信用相談では口座の明細が必要です。空欄と0は区別されます（空欄のままでは計算しません）。制度や水準は証券会社・時点によって異なるため、使う条件はご自身の口座の条件を入力してください。入力できない場合は架空サンプル専用です。仮想口座の決済損益や現金の変化は計算しません。</p>
+      <div class="grid">
+        <label>価格基準日<input id="m-asof" type="date"></label>
+        <label>現金総額（円）<input id="m-cash" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>うち保証金として差し入れた現金（円）<input id="m-collateral" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>費用（円）<input id="m-costs" type="number" inputmode="numeric" step="1" placeholder="なければ0"></label>
+        <label class="check">費用は現金残高に反映済み<input id="m-costs-reflected" type="checkbox"></label>
+        <label>受渡未確定の損益（円）<input id="m-unsettled" type="number" inputmode="numeric" step="1" placeholder="なければ0"></label>
+        <label class="check">受渡損益は現金残高に反映済み<input id="m-unsettled-reflected" type="checkbox"></label>
+      </div>
+      <p class="margin-note">現物（代用有価証券にする場合のみ。なければ空欄）</p>
+      <div class="grid">
+        <label>現物 銘柄コード<input id="m-spot-code" type="text"></label>
+        <label>現物 保有数量<input id="m-spot-qty" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>うち代用指定数量<input id="m-spot-pledged" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>掛目（%）<input id="m-spot-haircut" type="number" inputmode="decimal" min="0" max="100" step="1"></label>
+        <label>現物 時価（円）<input id="m-spot-price" type="number" inputmode="numeric" min="0" step="1"></label>
+      </div>
+      <p class="margin-note">信用建玉（買いのみ対応。なければ空欄）</p>
+      <div class="grid">
+        <label>建玉 銘柄コード<input id="m-pos-code" type="text"></label>
+        <label>建玉 数量<input id="m-pos-qty" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>建玉 平均単価（円）<input id="m-pos-avg" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>建玉 時価（円）<input id="m-pos-mark" type="number" inputmode="numeric" min="0" step="1"></label>
+      </div>
+      <p class="margin-note">維持率の設定（ご自身の口座の条件）</p>
+      <div class="grid">
+        <label>最低保証金（円）<input id="m-set-min" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>管理水準（%）<input id="m-set-mgmt" type="number" inputmode="decimal" min="0" max="100" step="1"></label>
+        <label>追証水準（%）<input id="m-set-call" type="number" inputmode="decimal" min="0" max="100" step="1"></label>
+        <label>新規建て必要比率（%）<input id="m-set-init" type="number" inputmode="decimal" min="0" max="100" step="1"></label>
+      </div>
+      <button type="button" id="btn-sample-margin" class="btn-sub">架空サンプルを入れる</button>
+      <button type="button" id="btn-apply-margin" class="btn-sub">この明細を使う</button>
+      <p id="margin-status" class="margin-status"></p>
     </div>
-    <p class="hint">検索は端末内で動く決定論的なキーワード検索です（AIの推論ではありません）。得点は関連度であり、確信度や投資成果の確率ではありません。</p>
-  </section>
-
-  <section id="out" aria-live="polite"></section>
-
-  <section aria-label="回答用プロンプト">
-    <h2>回答用プロンプト</h2>
-    <p class="hint">検索すると、生成AIへ手動で渡せるプロンプト（共通指示＋根拠パケット）を作れます。PWA内では自動回答しません。</p>
-    <div class="row">
-      <button id="mk" class="primary">プロンプトを生成</button>
-      <button id="cp" type="button">プロンプトをコピー</button>
-      <button id="dl" type="button">テキスト保存</button>
+    <div class="actions">
+      <button id="btn-margin-toggle" type="button" class="btn-sub">信用相談の明細</button>
+      <button id="btn-send" type="submit" class="btn-main">相談する</button>
     </div>
-    <textarea id="prompt" rows="8" readonly placeholder="（検索を実行すると生成できます）"></textarea>
-    <div class="row">
-      <a class="btnlink" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く</a>
-      <a class="btnlink" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Geminiを開く</a>
-    </div>
-    <p class="hint">リンク先は各社の公式トップページです。相談内容がURLで送信されることはありません。コピーした内容を各サービスへ貼り付けて使うかどうかは、利用者ご自身の判断と各サービスの利用条件に従います（無料枠や制限は各社に依存します）。</p>
-  </section>
+    <p id="busy" class="busy" hidden>計算しています…</p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </form>
 
-  <section aria-label="AI回答の貼り付け（任意）">
-    <h2>AIの回答を貼る（任意・端末内のみ）</h2>
-    <textarea id="answer" rows="6" placeholder="取得したAI回答をここに貼ると、この画面内でのみ表示・保存できます。履歴は保存されません。"></textarea>
-    <div class="row">
-      <button id="saveRec" type="button">相談・回答・使用原則をテキスト保存</button>
-      <button id="saveJson" type="button">JSON保存</button>
-    </div>
-    <div id="answerView"></div>
-  </section>
-
-  <section class="info" aria-label="利用条件・出典・制限">
-    <h2>利用条件・プライバシー・出典・既知の制限</h2>
-    <ul>
-      <li>プライバシー: 本アプリは入力内容を外部へ送信しません。解析ツールや第三者スクリプトは使っていません。ホスト（GitHub Pages）のアクセスログ等の記録までは保証できません。外部AIへ貼り付けた内容は、そのサービスの取り扱いに従います。</li>
-      <li>出典: 原則はバフェット株主書簡（Berkshire Hathaway公式サイト）とボーグルの論文・講演等（Bogle Center等）の一次資料に基づく独自の日本語要約です。各カードに出典へのリンクと原典上の位置を示します。原典の全文や翻訳は収録していません。</li>
-      <li>制限: 検索は語彙に基づくため、言い換えによっては関連原則が見つからないことがあります。現代の個別商品の具体データ、現在価格、将来予測、現行税制の具体条件は含まれません。投資判断はご自身の責任で行ってください。</li>
-      <li>オフライン: 初回の読み込み後は、原則検索とプロンプト生成をオフラインで使えます。原典リンクと外部AIの利用には通信が必要です。</li>
-      <li>ホーム画面への追加: iPhoneはSafariの共有メニューから「ホーム画面に追加」、Androidはブラウザのメニューからインストールを選んでください。</li>
-    </ul>
-    <p class="hint" id="upd"></p>
-  </section>
+  <details class="about">
+    <summary>このアプリについて</summary>
+    <p>投資の考え方（バフェット／ボーグルの審査済みの原則）と数値計算を組み合わせた、教育目的の試作品です。特定の商品の推奨や、将来の成果の保証はしません。対応範囲は信用リスク、長期・退職の試算、運用費用の比較、企業価値の評価の4つで、税金・資産配分・相関などは扱いません。個人情報は入力しないでください。入力内容は送信・保存されません。</p>
+  </details>
 </main>
-<footer><p>Investment Council v0.1 Beta（教育・情報整理用）</p></footer>
-<script src="./ic_engine.js"></script>
-<script src="./app.js"></script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () { /* 通常のWeb利用は継続可能 */ });
-  });
-}
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
